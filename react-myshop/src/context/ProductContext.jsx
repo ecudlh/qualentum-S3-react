@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from 'react';
-import { api } from '../api';
+import { fetchProductsApi, deleteProductApi, addProductApi, saveProductApi} from '../api/productsApi';
 
 export const ProductContext = createContext();
 
@@ -11,57 +11,28 @@ export function ProductProvider({ children }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const API_URL = "https://fakestoreapi.com/products";
-
-    const buildProductBody = (product) => ({
-        title: product.title,
-        price: parseFloat(product.price),
-        description: product.description,
-        image: product.imageUrl || "https://via.placeholder.com/150",
-        category: product.category || "general"
-    });
-
-    useEffect(() => {
-        let mounted = true;
-
-        async function  fetchProducts() {
-            try {
-                setLoading(true);
-                setError(null);
-                const { data } = await api.get("/products");
-
-                if (mounted) {
-                    setProducts(data);
-                }
-            } catch(err) {
-                console.error("fetchProducts:", err);
-                if (mounted) {
-                    setError("No se pudieron cargar los productos");
-                }
-            } finally {
-                if (mounted) setLoading(false);
-            }
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await fetchProductsApi();
+            setProducts(data);
+        } catch (err) {
+            console.error("loadProducts:", err);
+            setError("No se pudieron cargar los productos");
+        } finally {
+            setLoading(false);
         }
-
-        fetchProducts();
-
-        return () => {
-            mounted = false; 
-        };
-
-    }, []);
+    };
 
     // Delete product
     const deleteProduct = async (id) => {
         try {
-            const { data } = await api.delete(`/products/${id}`);
-            console.log("Producto eliminado:", data);
-
-            // Actualizamos el estado local para que la UI se vea reflejada
+            await deleteProductApi(id);
             setProducts(prev => prev.filter(p => p.id !== id));
         } catch (err) {
-            console.error("deleteProduct:", err);
-            alert("No se pudo eliminar el producto. Revisa la consola.");
+            console.error(err);
+            setError("No se pudo eliminar el producto");
         }
     };
 
@@ -74,22 +45,16 @@ export function ProductProvider({ children }) {
     };
 
     // Save product
-    const saveProduct = async (updatedProduct) => {
+    const saveProduct = async (id, product) => {
         try {
-            // Construir el body para la API y PUT a la api
-            const body = buildProductBody(updatedProduct);
-            const { data } = await api.put(`/products/${updatedProduct.id}`, body);
-
-            // Actualizar el estado local para que la UI se vea reflejada
+            const updatedProduct = await saveProductApi(product.id, product);
             setProducts(prev =>
-                prev.map(p => p.id === data.id ? data : p)
+                prev.map(p => p.id === updatedProduct.id ? updatedProduct : p)
             );
-
-            // Cerrar la modal
             setProductToEdit(null);
         } catch (err) {
-            console.error("saveProduct:", err);
-            alert("No se pudo guardar el producto. Revisa la consola.");
+            console.error(err);
+            setError("No se pudo actualizar el producto");
         }
     };
 
@@ -102,23 +67,22 @@ export function ProductProvider({ children }) {
     };
 
     // Add product
-    const addProduct = async (newProduct) => {
+    const addProduct = async (product) => {
         try {
             setAddingProduct(true);
-
-            // Construir el body para la API y POST a la api
-            const body = buildProductBody(newProduct);
-            const { data } = await api.post("/products", body);
-            setProducts(prev => [...prev, data]);
-
-            // Cerrar la modal
-            setAddingProduct(false);
+            const createdProduct = await addProductApi(product);
+            setProducts(prev => [...prev, createdProduct]);
         } catch (err) {
-            console.error("addProduct:", err);
-            alert("No se pudo agregar el producto. Revisa la consola para más detalles.");
+            console.error(err);
+            setError("No se pudo agregar el producto");
+        } finally {
             setAddingProduct(false);
         }
     };
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
     return (
         <ProductContext.Provider 

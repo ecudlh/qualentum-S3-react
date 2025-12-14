@@ -1,9 +1,12 @@
 import './EditProductModal.css';
-import { useState, useContext, useEffect } from "react";
-import { ProductContext } from '../../context/ProductContext';
+import { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { saveProductThunk } from '../../store/thunks/productsThunks';
+import { closeEditModal } from '../../store/slices/productsSlice';
 
 export default function EditProductModal() {
-    const { productToEdit, closeEditModal, saveProduct } = useContext(ProductContext);
+    const dispatch = useDispatch();
+    const productToEdit = useSelector(state => state.products.productToEdit);
 
     const [form, setForm] = useState(null);
 
@@ -23,7 +26,8 @@ export default function EditProductModal() {
     };
 
     const handleSubmit = () => {
-        saveProduct(form);
+        dispatch(saveProductThunk(form));
+        dispatch(closeEditModal());
     };
 
     return (
@@ -34,7 +38,7 @@ export default function EditProductModal() {
                 <input name="price" value={form?.price || ""} onChange={handleChange} />
                 <textarea name="description" value={form?.description || ""} onChange={handleChange} />
                 <button className="modal-btn save-btn" onClick={handleSubmit}>Guardar cambios</button>
-                <button className="modal-btn cancel-btn" onClick={closeEditModal}>Cancelar</button>
+                <button className="modal-btn cancel-btn" onClick={() => dispatch(closeEditModal())}>Cancelar</button>
             </div>
         </div>
     );

@@ -1,13 +1,24 @@
 import Card from '../Card/Card';
 import './CardList.css';
 
+import { useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
-import { useContext } from "react";
-import { ProductContext } from '../../context/ProductContext';
+import { useSelector, useDispatch } from "react-redux";
+import { fetchProductsThunk } from '../../store/thunks/productsThunks';
 
 function CardList() {
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        dispatch(fetchProductsThunk());
+    }, [dispatch]);
+
     const { searchBar } = useOutletContext();
-    const { products, loading, error } = useContext(ProductContext);
+    
+    const products = useSelector(state => state.products.products);
+    const loading = useSelector(state => state.products.loading);
+    const error = useSelector(state => state.products.error);
+
     const filteredProducts = products.filter((product) => product.title.toLowerCase().includes(searchBar.toLowerCase()))
 
     if (loading) return <p>Cargando productos...</p>;

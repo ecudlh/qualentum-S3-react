@@ -1,11 +1,11 @@
 import './AddProductBtn.css';
-import { useContext } from 'react';
-import { ProductContext } from '../../context/ProductContext';
+import { useDispatch } from "react-redux";
+import { openAddModal } from '../../store/slices/productsSlice';
 
 export default function AddProductButton() {
-    const { openAddModal } = useContext(ProductContext);
+    const dispatch = useDispatch();
 
     return (
-        <button className="add-product-btn" onClick={openAddModal}>Agregar producto</button>
+        <button className="add-product-btn" onClick={() => dispatch(openAddModal())}>Agregar producto</button>
     );
 }

@@ -1,9 +1,12 @@
 import '../EditProductModal/EditProductModal.css';
-import { useState, useContext } from "react";
-import { ProductContext } from '../../context/ProductContext';
+import { useState} from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { closeAddModal} from '../../store/slices/productsSlice';
+import { addProductThunk } from '../../store/thunks/productsThunks';
 
 export default function AddProductModal() {
-    const { addingProduct, closeAddModal, addProduct } = useContext(ProductContext);
+    const dispatch = useDispatch();
+    const addingProduct = useSelector(state => state.products.addingProduct);
 
     const [form, setForm] = useState({
         title: "",
@@ -27,8 +30,9 @@ export default function AddProductModal() {
             alert("Completa título y precio");
             return;
         }
-        addProduct(form);
+        dispatch(addProductThunk(form));
         setForm({ title: "", price: "", description: "", category: "", imageUrl: "" });
+        dispatch(closeAddModal());
     };
 
     return (
@@ -41,7 +45,7 @@ export default function AddProductModal() {
                 <input name="category" placeholder="Categoría" value={form.category} onChange={handleChange} />
                 <input name="imageUrl" placeholder="URL imagen" value={form.imageUrl} onChange={handleChange} />
                 <button className="save-btn" onClick={handleSubmit}>Guardar</button>
-                <button className="cancel-btn" onClick={closeAddModal}>Cancelar</button>
+                <button className="cancel-btn" onClick={() => dispatch(closeAddModal())}>Cancelar</button>
             </div>
         </div>
     );

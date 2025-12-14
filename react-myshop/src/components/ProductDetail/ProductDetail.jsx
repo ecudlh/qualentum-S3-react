@@ -3,14 +3,17 @@ import './ProductDetail.css';
 import { useContext } from 'react';
 import { CartContext } from '../../context/CartContext';
 import { useParams, useNavigate } from "react-router-dom";
-import { ProductContext } from '../../context/ProductContext';
+import { useSelector } from "react-redux";
 
 function ProductDetail() {
     const {addToCart} = useContext(CartContext);
     const { id } = useParams();
     const navigate = useNavigate();
-    const { products } = useContext(ProductContext);
+
+    const products = useSelector((state) => state.products.products);
     const product = products.find(p => p.id === parseInt(id));
+
+    if (!product) return <p>Producto no encontrado</p>;
 
     return(
         <div className="product-detail-container">
